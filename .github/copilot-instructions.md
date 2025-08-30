@@ -1,0 +1,40 @@
+# Copilot instructions for coop-online-maze
+
+Purpose: enable AI agents to contribute quickly and safely by documenting the real patterns used in this repo today.
+
+## Quick facts
+- Stack: Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Biome for lint/format.
+- Scripts (package.json): dev/build use Turbopack; `lint` = `biome check`; `format` = `biome format --write`.
+- Path alias: `@/*` -> `src/*` (tsconfig). Prefer `import Button from "@/components/Button"`.
+- Current scope: client-only UI prototype (menus/forms/upload) — no API/server routes yet.
+
+## Repo map you’ll touch most
+- `src/app/layout.tsx` global shell (Geist fonts via `next/font`, theme CSS vars, metadata).
+- `src/app/page.tsx` home screen and panel navigation state machine.
+- Primitives in `src/components/`: `Button` (variants: primary/secondary/ghost; sizes: sm/md/lg), `TextField` (uses `useId`, labeled), `FileUpload` (hidden input, `onFileSelected`), `ColorPicker` (vivid palette + `<input type="color">`).
+
+## Styling and patterns
+- Tailwind v4 only; theme via CSS vars `--background`/`--foreground` (`app/globals.css` with `@theme inline`).
+- Compose classes with `[...].filter(Boolean).join(" ")`; reuse `Button` instead of bespoke button styles.
+
+## Workflows
+- Dev: `bun dev` (or `npm run dev`/`pnpm dev`/`yarn dev`). Build: `bun run build`. Lint/Format: `bun run lint` and `bun run format`.
+
+## Adding features (examples)
+- New primitive: add `src/components/Name.tsx`, export default, accept standard HTML props where possible; import with `@/components/Name`.
+- If you introduce real routes, follow App Router under `src/app/<segment>/page.tsx` and keep styling consistent with existing panels.
+
+## Integration points
+- Fonts/theme from `layout.tsx` and `globals.css`; PostCSS uses `@tailwindcss/postcss` via `postcss.config.mjs`. No external APIs yet — UI actions implying networking are placeholders.
+
+## Guardrails
+- Keep TS strict happy; avoid `any` unless required.
+- Maintain a11y: labels/aria like in `TextField`, `ColorPicker`, `FileUpload`.
+- Don’t invent backend calls or data contracts; stub UI only until API exists.
+
+## Code instructions:
+- Always use `useState` with separate import, instead of `React.useState`.
+- Don't export default components, unless this is required by Next.js. Always prefer named exports.
+- If importing only types, use `import type` rather than just a normal `import`.
+- Omit `import * as React from "react";` statements.
+- Write code well-formatted according to Biome rules, but don't enforce it, and don't run `bun run format`.
