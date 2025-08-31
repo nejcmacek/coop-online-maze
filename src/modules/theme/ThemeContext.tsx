@@ -4,6 +4,7 @@ import {
   type FC,
   type PropsWithChildren,
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -12,7 +13,7 @@ import {
   getStoredTheme,
   type Theme,
 } from "./themeUtils";
-import { createSafeContext, useSafeContext } from "../safeContext";
+import { createSafeContext, useSafeContext } from "../../utils/safeContext";
 
 export interface ThemeContextType {
   theme: Theme;
@@ -24,7 +25,12 @@ export const ThemeContext = createSafeContext<ThemeContextType>();
 export const useTheme = () => useSafeContext(ThemeContext);
 
 export const ThemeProvider: FC<PropsWithChildren> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(getStoredTheme);
+  const [theme, setTheme] = useState<Theme>("system");
+
+  useEffect(() => {
+    const stored = getStoredTheme();
+    setTheme(stored);
+  }, []);
 
   const applyTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme);

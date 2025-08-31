@@ -1,13 +1,13 @@
 "use client";
 
 import { Button } from "@/components/Button";
-import { Card } from "./Card";
+import { MenuCard } from "./MenuCard";
 import type { CardComponent } from "./types";
 import { EditorEditForm } from "./EditorEditForm";
 
 export const EditorMenu: CardComponent = ({ onAddComponent, onGoBack }) => {
   return (
-    <Card title="Level Editor" showBackButton onGoBack={onGoBack}>
+    <MenuCard title="Level Editor" showBackButton onGoBack={onGoBack}>
       <div className="flex flex-col gap-3">
         <Button size="lg">Create a level</Button>
         <Button
@@ -18,6 +18,6 @@ export const EditorMenu: CardComponent = ({ onAddComponent, onGoBack }) => {
           Edit level
         </Button>
       </div>
-    </Card>
+    </MenuCard>
   );
 };

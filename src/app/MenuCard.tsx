@@ -1,20 +1,21 @@
 import { Button } from "@/components/Button";
+import { Card } from "@/components/Card";
 import type { FC, PropsWithChildren } from "react";
 
-export interface CardProps {
+export interface MenuCardProps {
   title: string;
   showBackButton?: boolean;
   onGoBack?: () => void;
 }
 
-export const Card: FC<PropsWithChildren<CardProps>> = ({
+export const MenuCard: FC<PropsWithChildren<MenuCardProps>> = ({
   children,
   title,
   showBackButton = false,
   onGoBack,
 }) => {
   return (
-    <div className="mx-auto w-lg rounded-2xl border border-foreground/10 bg-background/60 p-8 shadow-xl backdrop-blur flex flex-col gap-6">
+    <Card className="mx-auto w-lg flex flex-col gap-6">
       <div className="relative">
         {showBackButton && (
           <Button
@@ -26,9 +27,11 @@ export const Card: FC<PropsWithChildren<CardProps>> = ({
             ← Back
           </Button>
         )}
-        <h2 className="text-center text-xl font-semibold">{title}</h2>
+        <h2 className="text-center text-xl font-semibold select-none">
+          {title}
+        </h2>
       </div>
       <div>{children}</div>
-    </div>
+    </Card>
   );
 };

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/modules/theme/ThemeContext";
+import { LocalSavesProvider } from "@/modules/local-saves/LocalSavesContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,12 +25,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}
       >
-        <Script src="./theme.ts" strategy="beforeInteractive" />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <LocalSavesProvider>{children}</LocalSavesProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

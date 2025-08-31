@@ -1,16 +1,19 @@
 "use client";
 
+import classNames from "classnames";
 import { useId } from "react";
 
 export interface TextFieldProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  hint?: string;
+  supportText?: string;
+  supportTextType?: "info" | "error";
 }
 
 export function TextField({
   label,
-  hint,
+  supportText,
+  supportTextType = "info",
   className,
   ...props
 }: TextFieldProps) {
@@ -19,7 +22,7 @@ export function TextField({
   return (
     <div className={"flex w-full flex-col gap-1.5"}>
       {label ? (
-        <label htmlFor={id} className="text-sm text-foreground/80">
+        <label htmlFor={id} className="text-sm text-foreground/80 select-none">
           {label}
         </label>
       ) : null}
@@ -34,7 +37,16 @@ export function TextField({
           .join(" ")}
         {...props}
       />
-      {hint ? <p className="text-xs text-foreground/60">{hint}</p> : null}
+      {supportText ? (
+        <p
+          className={classNames("text-xs", {
+            "text-foreground/60": supportTextType === "info",
+            "text-red-500": supportTextType === "error",
+          })}
+        >
+          {supportText}
+        </p>
+      ) : null}
     </div>
   );
 }

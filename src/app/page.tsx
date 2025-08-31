@@ -29,7 +29,7 @@ export default function Home() {
   return (
     <div className="h-dvh w-full overflow-hidden py-10 flex flex-col gap-10">
       <header className="flex items-start justify-center w-full px-4 relative">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight select-none">
           Coop Online Maze
         </h1>
         <div className="absolute right-10">

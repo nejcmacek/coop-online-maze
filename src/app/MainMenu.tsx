@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button";
-import { Card } from "./Card";
+import { MenuCard } from "./MenuCard";
 import type { CardComponent } from "./types";
 import { JoinForm } from "./JoinForm";
 import { HostForm } from "./HostForm";
@@ -9,7 +9,7 @@ import { EditorMenu } from "./EditorMenu";
 
 export const MainMenu: CardComponent = ({ onAddComponent }) => {
   return (
-    <Card title="Welcome">
+    <MenuCard title="Welcome">
       <div className="flex flex-col gap-3">
         <Button onClick={() => onAddComponent?.(JoinForm)} size="lg">
           Join game
@@ -29,6 +29,6 @@ export const MainMenu: CardComponent = ({ onAddComponent }) => {
           Level Editor
         </Button>
       </div>
-    </Card>
+    </MenuCard>
   );
 };

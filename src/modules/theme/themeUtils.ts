@@ -1,9 +1,14 @@
+"use client";
+
 const localStorageItemKey = "theme";
 const rootAttributeKey = "data-theme";
 
 export type Theme = "light" | "dark" | "system";
 
 export function applyTheme(theme: Theme) {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return "system"; // SSR safety
+  }
   const root = document.documentElement;
   if (theme === "system") {
     root.removeAttribute(rootAttributeKey);

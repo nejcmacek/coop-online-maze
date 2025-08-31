@@ -38,3 +38,5 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 - If importing only types, use `import type` rather than just a normal `import`.
 - Omit `import * as React from "react";` statements.
 - Write code well-formatted according to Biome rules, but don't enforce it, and don't run `bun run format`.
+- When adding UI labels also add `select-none` class to prevent text selection, unless text was specifically meant to be selectable.
+- prefer `is` prefix for boolean props, e.g. `isOpen`, `isDisabled`, `isActive`, etc.

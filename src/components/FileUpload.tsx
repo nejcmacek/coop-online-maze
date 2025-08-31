@@ -29,7 +29,7 @@ export function FileUpload({ label, accept, onFileSelected }: FileUploadProps) {
         <Button type="button" onClick={openPicker} variant="secondary">
           {label}
         </Button>
-        <span className="text-sm text-foreground/60">
+        <span className="text-sm text-foreground/60 select-none">
           {fileName || "No file selected"}
         </span>
       </div>

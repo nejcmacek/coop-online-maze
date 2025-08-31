@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/Button";
 import { FileUpload } from "@/components/FileUpload";
-import { Card } from "./Card";
+import { MenuCard } from "./MenuCard";
 import { useState } from "react";
 import type { CardComponent } from "./types";
 
@@ -10,7 +10,7 @@ export const EditorEditForm: CardComponent = ({ onGoBack }) => {
   const [file, setFile] = useState<File | null>(null);
 
   return (
-    <Card title="Edit level" showBackButton onGoBack={onGoBack}>
+    <MenuCard title="Edit level" showBackButton onGoBack={onGoBack}>
       <div className="flex flex-col gap-4">
         <FileUpload
           label="Upload level map"
@@ -28,6 +28,6 @@ export const EditorEditForm: CardComponent = ({ onGoBack }) => {
           </Button>
         </div>
       </div>
-    </Card>
+    </MenuCard>
   );
 };
