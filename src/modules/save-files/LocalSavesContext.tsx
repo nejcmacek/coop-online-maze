@@ -12,7 +12,7 @@ import {
   getLocalSaves,
   saveLocalSave as saveLocalSaveUtil,
   deleteLocalSave as deleteLocalSaveUtil,
-} from "./utils";
+} from "./localSavesUtils";
 import { createSafeContext, useSafeContext } from "../../utils/safeContext";
 
 export interface LocalSavesContextType {
@@ -42,7 +42,7 @@ export const LocalSavesProvider: FC<PropsWithChildren> = ({ children }) => {
       saveLocalSaveUtil(name, data);
       refresh();
     },
-    [refresh],
+    [refresh]
   );
 
   const deleteLocalSave = useCallback(
@@ -50,7 +50,7 @@ export const LocalSavesProvider: FC<PropsWithChildren> = ({ children }) => {
       deleteLocalSaveUtil(name);
       refresh();
     },
-    [refresh],
+    [refresh]
   );
 
   useEffect(() => {
@@ -58,17 +58,14 @@ export const LocalSavesProvider: FC<PropsWithChildren> = ({ children }) => {
     return () => window.removeEventListener("storage", refresh);
   }, [refresh]);
 
-  const value = useMemo(
-    () => {
-      return ({
-        saves,
-        saveLocalSave,
-        deleteLocalSave,
-        refresh,
-      });
-    },
-    [saves, saveLocalSave, deleteLocalSave, refresh],
-  );
+  const value = useMemo(() => {
+    return {
+      saves,
+      saveLocalSave,
+      deleteLocalSave,
+      refresh,
+    };
+  }, [saves, saveLocalSave, deleteLocalSave, refresh]);
 
   return (
     <LocalSavesContext.Provider value={value}>

@@ -3,7 +3,7 @@
 import { useCallback, createRef, useState, type RefObject } from "react";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 import type { CardComponent } from "./types";
-import { MainMenu } from "./MainMenu";
+import { MenuCardMain } from "./MenuCardMain";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 interface ComponentCardWithNodeRef {
@@ -13,7 +13,7 @@ interface ComponentCardWithNodeRef {
 
 export default function Home() {
   const [cards, setCards] = useState<ComponentCardWithNodeRef[]>(() => [
-    { componentCard: MainMenu, nodeRef: createRef<HTMLDivElement>() },
+    { componentCard: MenuCardMain, nodeRef: createRef<HTMLDivElement>() },
   ]);
 
   const goBack = useCallback(() => setCards((prev) => prev.slice(0, -1)), []);

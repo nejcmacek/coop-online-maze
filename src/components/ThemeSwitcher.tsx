@@ -8,11 +8,11 @@ export function ThemeSwitcher() {
 
   return (
     <label className="inline-flex items-center gap-2 text-sm">
-      <span className="opacity-80">Theme</span>
+      <span className="opacity-80 select-none">Theme</span>
       <select
         value={theme}
         onChange={(e) => applyTheme(e.target.value as Theme)}
-        className="bg-background text-foreground border border-foreground/20 rounded-md px-2 py-1 focus:outline-none focus-visible:ring-2 ring-foreground/20"
+        className="bg-background text-foreground border border-foreground/20 rounded-md px-2 py-1 focus:outline-none focus-visible:ring-2 ring-foreground/20 select-none"
         aria-label="Theme selector"
       >
         <option value="system">System</option>

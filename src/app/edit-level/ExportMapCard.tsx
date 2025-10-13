@@ -1,8 +1,7 @@
-import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import classNames from "classnames";
-import { MapGrid } from "./types";
-import { EditModeCanvasControl } from "./EditModeCanvasControl";
+import type { MapGrid } from "./types";
+import type { EditModeCanvasControl } from "./EditModeCanvasControl";
 import { useCallback } from "react";
 import { DownloadMapButton } from "./DownloadMapButton";
 import { SaveMapButton } from "./SaveMapButton";
@@ -10,27 +9,29 @@ import { SaveMapButton } from "./SaveMapButton";
 export interface ExportMapCardProps {
   className?: string;
   mapGrid: MapGrid;
+  imageSrc: string;
   canvasControl: EditModeCanvasControl | null;
 }
 
 export function ExportMapCard({
   className,
   mapGrid,
+  imageSrc,
   canvasControl,
 }: ExportMapCardProps) {
   const getMapData = useCallback(() => {
     if (!canvasControl) return null;
     return {
       version: "1.0",
-      image: canvasControl.image.src,
+      image: imageSrc,
       grid: mapGrid,
       map: {
         walls: [...canvasControl.getAllWalls()],
-        start: canvasControl.getStartCell(),
-        finish: canvasControl.getFinishCell(),
+        start: canvasControl.getStartCell() ?? undefined,
+        finish: canvasControl.getFinishCell() ?? undefined,
       },
     };
-  }, [canvasControl, mapGrid]);
+  }, [canvasControl, mapGrid, imageSrc]);
 
   return (
     <Card

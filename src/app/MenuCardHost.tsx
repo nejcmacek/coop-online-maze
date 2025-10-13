@@ -6,7 +6,7 @@ import { MenuCard } from "@/app/MenuCard";
 import { useState } from "react";
 import type { CardComponent } from "./types";
 
-export const HostForm: CardComponent = ({ onGoBack }) => {
+export const MenuCardHost: CardComponent = ({ onGoBack }) => {
   const [file, setFile] = useState<File | null>(null);
 
   return (

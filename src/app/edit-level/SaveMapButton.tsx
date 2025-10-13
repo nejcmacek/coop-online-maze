@@ -1,11 +1,10 @@
 import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
-import { DialogButtonHolder } from "@/components/DialogButtonHolder";
 import { DialogContent } from "@/components/DialogContent";
 import { TextField } from "@/components/TextField";
 import { type FormEvent, useMemo, useState } from "react";
-import { LocalSavesList } from "./LocalSavesList";
-import { useLocalSaves } from "@/modules/local-saves/LocalSavesContext";
+import { LocalSavesList } from "@/components/LocalSavesList";
+import { useLocalSaves } from "@/modules/save-files/LocalSavesContext";
 
 export interface SaveMapButtonProps {
   getMapData: () => null | object;
@@ -92,8 +91,11 @@ export function SaveMapButton({ getMapData }: SaveMapButtonProps) {
             </Button>
           </form>
           <LocalSavesList
+            label="Or overwrite existing saves:"
             onItemClick={(name) => setName(name)}
-            onSaveItem={handleSave}
+            onOverwriteItem={handleSave}
+            showDeleteButton
+            showOverwriteButton
           />
         </DialogContent>
       </Dialog>

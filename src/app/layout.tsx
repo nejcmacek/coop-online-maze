@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/modules/theme/ThemeContext";
-import { LocalSavesProvider } from "@/modules/local-saves/LocalSavesContext";
+import { LocalSavesProvider } from "@/modules/save-files/LocalSavesContext";
+import { LevelDataProvider } from "@/modules/level-loader/LevelData";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}
       >
         <ThemeProvider>
-          <LocalSavesProvider>{children}</LocalSavesProvider>
+          <LevelDataProvider>
+            <LocalSavesProvider>{children}</LocalSavesProvider>
+          </LevelDataProvider>
         </ThemeProvider>
       </body>
     </html>

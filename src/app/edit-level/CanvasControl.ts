@@ -1,5 +1,5 @@
 import { clamp } from "lodash";
-import type { MapTransform } from "./types";
+import type { MapGrid, MapTransform } from "./types";
 
 const minZoomLevel = 0.25;
 const maxZoomLevel = 5;
@@ -76,7 +76,7 @@ export class CanvasControl {
 
   constructor(
     public readonly image: HTMLImageElement,
-    public readonly container: HTMLElement
+    public readonly container: HTMLElement,
   ) {
     this.canvas = document.createElement("canvas");
 

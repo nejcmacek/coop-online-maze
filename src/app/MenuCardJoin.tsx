@@ -6,7 +6,7 @@ import { MenuCard } from "@/app/MenuCard";
 import { useState } from "react";
 import type { CardComponent } from "./types";
 
-export const JoinForm: CardComponent = ({ onGoBack }) => {
+export const MenuCardJoin: CardComponent = ({ onGoBack }) => {
   const [playerName, setPlayerName] = useState("");
   const [gameId, setGameId] = useState("");
 

@@ -1,12 +1,14 @@
 import { type RefObject, useEffect, useState } from "react";
 import type { MapGrid, MapTransform } from "./types";
 import { EditModeCanvasControl } from "./EditModeCanvasControl";
+import type { SaveFileType } from "@/modules/save-files/schemas/latest";
 
 export interface UseCanvasControlProps {
   mapGrid: MapGrid;
   mapTransform: MapTransform;
   image: HTMLImageElement;
   containerRef: RefObject<HTMLDivElement | null>;
+  saveFile?: SaveFileType;
 }
 
 export function useCanvasControl({
@@ -14,6 +16,7 @@ export function useCanvasControl({
   image,
   mapGrid,
   mapTransform,
+  saveFile,
 }: UseCanvasControlProps) {
   const [canvasControl, setCanvasControl] =
     useState<EditModeCanvasControl | null>(null);
@@ -43,6 +46,29 @@ export function useCanvasControl({
     mapTransform.panX,
     mapTransform.panY,
   ]);
+
+  useEffect(() => {
+    if (!canvasControl) return;
+    if (!saveFile) return;
+
+    for (const wall of saveFile.map.walls) {
+      canvasControl.setWall(wall.row, wall.col, true);
+    }
+
+    if (saveFile.map.start) {
+      canvasControl.setStartCell(
+        saveFile.map.start.row,
+        saveFile.map.start.col
+      );
+
+      if (saveFile.map.finish) {
+        canvasControl.setFinishCell(
+          saveFile.map.finish.row,
+          saveFile.map.finish.col
+        );
+      }
+    }
+  }, [canvasControl, saveFile]);
 
   return canvasControl;
 }

@@ -39,7 +39,7 @@ export function TextField({
       />
       {supportText ? (
         <p
-          className={classNames("text-xs", {
+          className={classNames("text-xs select-none", {
             "text-foreground/60": supportTextType === "info",
             "text-red-500": supportTextType === "error",
           })}
