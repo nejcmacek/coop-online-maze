@@ -20,8 +20,7 @@ import type { SaveFileType } from "@/modules/save-files/schemas/latest";
 export const MenuCardLevelEditLocal: CardComponent = ({ onGoBack }) => {
   const { saves } = useLocalSaves();
   const router = useRouter();
-  const { error, state, image, loadLevel, loadingPercentage, resetOrCancel } =
-    useLevelLoader();
+  const { error, state, image, loadLevel, resetOrCancel } = useLevelLoader();
   const internalLevelDataRef = useRef<SaveFileType | null>(null);
   const { setLevelData } = useLevelData();
   const { hasElapsed: showCancelButtonAfterDelay, start: startLoadingTimeout } =
@@ -71,7 +70,7 @@ export const MenuCardLevelEditLocal: CardComponent = ({ onGoBack }) => {
         onGoBack={onGoBack}
       >
         <div className="flex flex-col gap-4 items-center">
-          <LoadingBar value={loadingPercentage} />
+          <LoadingBar />
           {showCancelButtonAfterDelay && state === "loading" && (
             <Button variant="secondary" size="md" onClick={handleCancel}>
               Cancel
