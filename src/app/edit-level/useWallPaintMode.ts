@@ -2,7 +2,7 @@ import { type RefObject, useEffect } from "react";
 import type { EditModeCanvasControl } from "./EditModeCanvasControl";
 import type { EditMode } from "./useEditMode";
 
-export function useWallPointMode(
+export function useWallPaintMode(
   canvasControl: EditModeCanvasControl | null,
   containerRef: RefObject<HTMLDivElement | null>,
   editMode: EditMode

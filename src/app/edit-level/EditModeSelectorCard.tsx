@@ -4,6 +4,7 @@ import { Card } from "@/components/Card";
 import classNames from "classnames";
 import { Button } from "@/components/Button";
 import type { EditModeCanvasControl } from "./EditModeCanvasControl";
+import { HotkeyBadge } from "@/components/HotkeyBadge";
 
 export interface EditModeSelectorCardProps {
   editMode: EditMode;
@@ -25,25 +26,36 @@ export function EditModeSelectorCard({
         <div className="flex flex-wrap gap-2">
           <Button
             variant={editMode === "pan" ? "primary" : "secondary"}
+            fullWidth
             onClick={() => setEditMode("pan")}
+            hotkeys={[
+              <HotkeyBadge key="space">Space</HotkeyBadge>,
+              <HotkeyBadge key="p">P</HotkeyBadge>,
+            ]}
           >
             Pan
           </Button>
           <Button
             variant={editMode === "draw-walls" ? "primary" : "secondary"}
+            fullWidth
             onClick={() => setEditMode("draw-walls")}
+            hotkeys={[<HotkeyBadge key="w">W</HotkeyBadge>]}
           >
             Draw walls
           </Button>
           <Button
             variant={editMode === "set-start" ? "primary" : "secondary"}
+            fullWidth
             onClick={() => setEditMode("set-start")}
+            hotkeys={[<HotkeyBadge key="s">S</HotkeyBadge>]}
           >
             Set start
           </Button>
           <Button
             variant={editMode === "set-finish" ? "primary" : "secondary"}
+            fullWidth
             onClick={() => setEditMode("set-finish")}
+            hotkeys={[<HotkeyBadge key="f">F</HotkeyBadge>]}
           >
             Set finish
           </Button>

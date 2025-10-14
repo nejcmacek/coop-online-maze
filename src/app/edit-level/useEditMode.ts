@@ -12,7 +12,7 @@ export function useEditMode() {
 
       if (e.key === " ") {
         setModeOverride("pan");
-      } else if (e.key === "p") {
+      } else if (e.key === "p" || e.key === "Escape") {
         setMode("pan");
       } else if (e.key === "w" || e.key === "d") {
         setMode("draw-walls");

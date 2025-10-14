@@ -6,7 +6,7 @@ import type { MapGrid, MapTransform } from "./types";
 import { useCanvasControl } from "./useCanvasControl";
 import { useNavigation } from "./useNavigation";
 import { useEditMode } from "./useEditMode";
-import { useWallPointMode } from "./useWallPointMode";
+import { useWallPaintMode } from "./useWallPaintMode";
 import { useEditStartFinishMode } from "./useEditStartFinishMode";
 import { MapGridEditCard } from "./MapGridEditCard";
 import { EditModeSelectorCard } from "./EditModeSelectorCard";
@@ -46,7 +46,7 @@ export const GameMapInEditMode = memo(
     });
 
     useNavigation(canvasControl, containerRef, editMode, setMapTransform);
-    useWallPointMode(canvasControl, containerRef, editMode);
+    useWallPaintMode(canvasControl, containerRef, editMode);
     useEditStartFinishMode(canvasControl, containerRef, editMode);
 
     return (
@@ -63,13 +63,13 @@ export const GameMapInEditMode = memo(
             <MapGridEditCard
               mapGrid={mapGrid}
               setMapGrid={setMapGrid}
-              className="pointer-events-auto w-3xs"
+              className="pointer-events-auto w-48"
             />
             <EditModeSelectorCard
               editMode={editMode}
               setEditMode={setEditMode}
               canvasControl={canvasControl}
-              className="pointer-events-auto w-3xs"
+              className="pointer-events-auto w-48"
             />
             <ExportMapCard
               mapGrid={mapGrid}

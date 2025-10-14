@@ -44,10 +44,11 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
           className,
         )}
       >
-        <div className="w-40">
+        <div className="w-full">
           <TextField
             label="Cell size (px)"
             type="number"
+            className="w-full"
             min={2}
             max={1000}
             step={2}
@@ -58,10 +59,11 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             }}
           />
         </div>
-        <div className="w-40">
+        <div className="w-full">
           <TextField
             label="Offset X (px)"
             type="number"
+            className="w-full"
             min={0}
             step={1}
             max={mapGrid.size - 1}
@@ -72,10 +74,11 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             }}
           />
         </div>
-        <div className="w-40">
+        <div className="w-full">
           <TextField
             label="Offset Y (px)"
             type="number"
+            className="w-full"
             min={0}
             step={1}
             max={mapGrid.size - 1}
