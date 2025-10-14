@@ -5,6 +5,7 @@ import type { FC, PropsWithChildren } from "react";
 export interface MenuCardProps {
   title: string;
   showBackButton?: boolean;
+  isBackButtonDisabled?: boolean;
   onGoBack?: () => void;
 }
 
@@ -12,6 +13,7 @@ export const MenuCard: FC<PropsWithChildren<MenuCardProps>> = ({
   children,
   title,
   showBackButton = false,
+  isBackButtonDisabled = false,
   onGoBack,
 }) => {
   return (
@@ -23,6 +25,7 @@ export const MenuCard: FC<PropsWithChildren<MenuCardProps>> = ({
             size="sm"
             className="absolute left-0 top-0"
             onClick={onGoBack}
+            disabled={isBackButtonDisabled}
           >
             ← Back
           </Button>

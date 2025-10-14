@@ -53,3 +53,5 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 - When writing component props interface, always export the interface.
 - Avoid `space-y-123` and `space-x-123` classes, prefer `gap-123` with flexes instead.
 - Avoid setting padding and margins, prefer flex gap instead, where possible, even if it results in more nested divs.
+- Handlers within functional components should be declared with arrow functions, e.g. `const handleClick = () => { ... }`, unless a reference to `this` is needed.
+- Functional components should be declared with `const ComponentName: React.FC<ComponentProps> = (props) => { ... }` instead of using `function`.

@@ -18,7 +18,7 @@ export interface ButtonProps
 }
 
 const base =
-  "inline-flex items-center justify-center font-medium focus:outline-none focus-visible:ring-2 ring-foreground/20 ring-offset-2 ring-offset-background active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed select-none";
+  "inline-flex items-center justify-center font-medium focus-visible:ring-2 ring-foreground/20 ring-offset-2 ring-offset-background active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed select-none";
 
 const textSizes: Record<Size, string> = {
   sm: "px-3 py-1.5 text-sm",

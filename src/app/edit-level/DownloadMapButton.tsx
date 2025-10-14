@@ -15,7 +15,7 @@ export function DownloadMapButton({ getMapData }: DownloadMapButtonProps) {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "coop-online-maze-level.json";
+    link.download = "coop-online-maze-level.savefile";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

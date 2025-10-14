@@ -17,11 +17,9 @@ export type SaveFileParsingResult =
   | SaveFileParsingSuccess;
 
 export function tryParseSaveFile(data: unknown): SaveFileParsingResult {
-  let dataObject = data;
-
-  if (typeof dataObject === "string") {
+  if (typeof data === "string") {
     try {
-      dataObject = JSON.parse(dataObject);
+      data = JSON.parse(data);
     } catch {
       return {
         isSuccess: false,
@@ -31,7 +29,7 @@ export function tryParseSaveFile(data: unknown): SaveFileParsingResult {
     }
   }
 
-  if (typeof dataObject !== "object" || dataObject === null) {
+  if (typeof data !== "object" || data === null) {
     return {
       isSuccess: false,
       message: "Malformed save file.",
@@ -39,7 +37,7 @@ export function tryParseSaveFile(data: unknown): SaveFileParsingResult {
     };
   }
 
-  const version = extractLocalSaveVersionFromDataObject(dataObject);
+  const version = extractLocalSaveVersionFromDataObject(data);
 
   if (!version) {
     return {

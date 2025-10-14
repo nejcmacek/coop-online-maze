@@ -67,12 +67,18 @@ export const MenuCardLevelEditLocal: CardComponent = ({ onGoBack }) => {
       <MenuCard
         title="Load locally stored level"
         showBackButton
+        isBackButtonDisabled
         onGoBack={onGoBack}
       >
         <div className="flex flex-col gap-4 items-center">
           <LoadingBar />
-          {showCancelButtonAfterDelay && state === "loading" && (
-            <Button variant="secondary" size="md" onClick={handleCancel}>
+          {showCancelButtonAfterDelay && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleCancel}
+              disabled={state === "loaded"}
+            >
               Cancel
             </Button>
           )}
