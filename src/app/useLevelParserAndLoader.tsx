@@ -11,15 +11,15 @@ import { LoadingBar } from "@/components/LoadingBar";
 import { useLevelData } from "@/modules/level-loader/LevelData";
 import type { SaveFileType } from "@/modules/save-files/schemas/latest";
 
-export const useLevelEditState = () => {
+export const useLevelParserAndLoader = () => {
   const router = useRouter();
   const { error, state, image, loadLevel, resetOrCancel } = useLevelLoader();
-  const internalLevelDataRef = useRef<SaveFileType | null>(null);
+  const internalLevelDataRef = useRef<SaveFileType | null>(null); // stores level data from loading start till redirect
   const { setLevelData } = useLevelData();
   const { hasElapsed: showCancelButtonAfterDelay, start: startLoadingTimeout } =
     useTimeoutIndicator();
   const [parsingError, setParsingError] = useState<SaveFileParsingError | null>(
-    null,
+    null
   );
   const isBackButtonDisabled = state === "loading" || state === "loaded";
 
@@ -50,7 +50,11 @@ export const useLevelEditState = () => {
     if (state !== "loaded") return;
     if (!image) return;
     if (!internalLevelDataRef.current) return;
-    setLevelData({ image, saveFile: internalLevelDataRef.current });
+    setLevelData({
+      image,
+      imageUrl: internalLevelDataRef.current.image,
+      saveFile: internalLevelDataRef.current,
+    });
     router.push("/edit-level");
   }, [state, router, image, setLevelData]);
 

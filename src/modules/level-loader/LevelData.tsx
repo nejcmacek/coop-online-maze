@@ -11,8 +11,10 @@ import {
 import type { SaveFileType } from "../save-files/schemas/latest";
 
 export interface LevelDataContent {
-  saveFile: SaveFileType;
+  saveFile?: SaveFileType;
   image: HTMLImageElement;
+  /** Original image URL. (In case the one for loading the image object is `data:` or `blob:`.) */
+  imageUrl: string;
 }
 
 export interface LevelDataContextType {

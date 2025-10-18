@@ -3,13 +3,13 @@
 import { FileUpload } from "@/components/FileUpload";
 import { MenuCard } from "./MenuCard";
 import type { CardComponent } from "./types";
-import { useLevelEditState } from "./useLevelEditState";
+import { useLevelParserAndLoader } from "./useLevelParserAndLoader";
 
 const title = "Upload level";
 
 export const MenuCardLevelEditUpload: CardComponent = ({ onGoBack }) => {
   const { isBackButtonDisabled, loadSave, view, setError } =
-    useLevelEditState();
+    useLevelParserAndLoader();
 
   const handleFileSelected = async (file: File) => {
     try {

@@ -24,7 +24,7 @@ export default function EditLevelPage() {
   return (
     <GameMapInEditMode
       image={levelData.image}
-      originalImageSrc={levelData.saveFile.image}
+      originalImageSrc={levelData.imageUrl}
       saveFile={levelData.saveFile}
     />
   );
