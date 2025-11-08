@@ -4,20 +4,23 @@ import { Button } from "@/components/Button";
 import { useLevelData } from "@/modules/level-loader/LevelData";
 import Link from "next/link";
 import { GameMapInEditMode } from "./GameMapInEditMode";
+import { FullScreenMessage } from "@/components/FullScreenMessage";
 
 export default function EditLevelPage() {
   const { levelData } = useLevelData();
 
   if (!levelData) {
     return (
-      <div className="h-full flex flex-col items-center justify-center gap-4 p-12">
-        <p>No image loaded.</p>
-        <Link href="/">
-          <Button variant="secondary" size="md">
-            Go back
-          </Button>
-        </Link>
-      </div>
+      <FullScreenMessage
+        message="No level loaded"
+        button={
+          <Link href="/">
+            <Button variant="secondary" size="md">
+              Go back
+            </Button>
+          </Link>
+        }
+      />
     );
   }
 
