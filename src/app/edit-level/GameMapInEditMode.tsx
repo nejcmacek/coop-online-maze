@@ -34,7 +34,7 @@ export const GameMapInEditMode = memo(
         offsetX: 0,
         offsetY: 0,
         size: 48,
-      },
+      }
     );
 
     const canvasControl = useCanvasControl({
@@ -45,7 +45,12 @@ export const GameMapInEditMode = memo(
       saveFile,
     });
 
-    useNavigation(canvasControl, containerRef, editMode, setMapTransform);
+    const { isDragging } = useNavigation(
+      canvasControl,
+      containerRef,
+      editMode,
+      setMapTransform
+    );
     useWallPaintMode(canvasControl, containerRef, editMode);
     useEditStartFinishMode(canvasControl, containerRef, editMode);
 
@@ -54,7 +59,8 @@ export const GameMapInEditMode = memo(
         <div
           ref={containerRef}
           className={classNames("h-full -z-10", {
-            "cursor-grab": editMode === "pan",
+            "cursor-grab": editMode === "pan" && !isDragging,
+            "cursor-grabbing": editMode === "pan" && isDragging,
           })}
         />
         <div className="z-0 pointer-events-none inset-0 absolute p-4 flex flex-wrap justify-between items-start gap-4">
@@ -81,5 +87,5 @@ export const GameMapInEditMode = memo(
         </div>
       </div>
     );
-  },
+  }
 );

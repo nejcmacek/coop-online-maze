@@ -3,6 +3,7 @@ import {
   type RefObject,
   type SetStateAction,
   useEffect,
+  useState,
 } from "react";
 import type { CanvasControl } from "./CanvasControl";
 import type { MapTransform } from "./types";
@@ -12,8 +13,10 @@ export function useNavigation(
   canvasControl: CanvasControl | null,
   containerRef: RefObject<HTMLDivElement | null>,
   editMode: EditMode,
-  setMapTransform: Dispatch<SetStateAction<MapTransform>>,
+  setMapTransform: Dispatch<SetStateAction<MapTransform>>
 ) {
+  const [isDragging, setIsDragging] = useState(false);
+
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
@@ -27,6 +30,7 @@ export function useNavigation(
       if (!isRegularPanMode && !isMiddleButtonPan) return;
       e.preventDefault();
       isDragging = true;
+      setIsDragging(true);
       lastPointerPos = { x: e.clientX, y: e.clientY };
       element.setPointerCapture(e.pointerId);
     };
@@ -50,6 +54,7 @@ export function useNavigation(
     const endDrag = (e: PointerEvent) => {
       if (!isDragging) return;
       isDragging = false;
+      setIsDragging(false);
       element.releasePointerCapture(e.pointerId);
     };
 
@@ -86,6 +91,11 @@ export function useNavigation(
       element.removeEventListener("pointerup", endDrag);
       element.removeEventListener("pointercancel", endDrag);
       element.removeEventListener("wheel", onWheel);
+      if (isDragging) {
+        setIsDragging(false);
+      }
     };
   }, [canvasControl, setMapTransform, containerRef, editMode]);
+
+  return { isDragging };
 }

@@ -51,7 +51,7 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             className="w-full"
             min={2}
             max={1000}
-            step={2}
+            step={1}
             value={mapGrid.size}
             onChange={(e) => {
               const v = e.currentTarget.valueAsNumber;
