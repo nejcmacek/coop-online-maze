@@ -75,11 +75,14 @@ function useTmpPlayButtons() {
 
   return (
     <div className="flex flex-wrap">
-      {saves.entries().map(([name, data]) => (
-        <Button key={name} onClick={() => loadSave(data)}>
-          {name}
-        </Button>
-      ))}
+      {saves
+        .entries()
+        .map(([name, data]) => (
+          <Button key={name} onClick={() => loadSave(data)}>
+            {name}
+          </Button>
+        ))
+        .toArray()}
     </div>
   );
 }

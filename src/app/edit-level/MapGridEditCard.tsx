@@ -6,6 +6,12 @@ import { TextField } from "@/components/TextField";
 import type { MapGrid } from "./types";
 import { type Dispatch, memo, type SetStateAction } from "react";
 import { Card } from "@/components/Card";
+import { mapGridConstants } from "./constants";
+import {
+  type ShadowNumberCoercionParams,
+  useShadowNumberValidationInput,
+} from "@/app/edit-level/useShadowNumberValidationInput";
+import { clamp } from "lodash";
 
 export interface MapGridEditCardProps {
   mapGrid: MapGrid;
@@ -15,6 +21,35 @@ export interface MapGridEditCardProps {
 
 export const MapGridEditCard = memo<MapGridEditCardProps>(
   ({ mapGrid, setMapGrid, className }) => {
+    const maxOffsetValue = mapGrid.size - 1;
+
+    const isOffsetValid = (value: number) =>
+      Number.isFinite(value) && value >= 0 && value <= maxOffsetValue;
+
+    const coerceOffsetValue = ({
+      valueAsNumber,
+    }: ShadowNumberCoercionParams) => {
+      if (!Number.isFinite(valueAsNumber)) return 0;
+      return clamp(valueAsNumber, 0, maxOffsetValue);
+    };
+
+    const isGridSizeValid = (value: number) =>
+      Number.isFinite(value) &&
+      value >= mapGridConstants.minCellSize &&
+      value <= mapGridConstants.maxCellSize;
+
+    const coerceGridSizeValue = ({
+      previousExternalValue,
+      valueAsNumber,
+    }: ShadowNumberCoercionParams) => {
+      if (!Number.isFinite(valueAsNumber)) return previousExternalValue;
+      return clamp(
+        valueAsNumber,
+        mapGridConstants.minCellSize,
+        mapGridConstants.maxCellSize
+      );
+    };
+
     const setOffsetX = (offsetX: number) => {
       setMapGrid((prev) => ({
         ...prev,
@@ -29,7 +64,7 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
       }));
     };
 
-    const setSize = (size: number) => {
+    const setGridSize = (size: number) => {
       setMapGrid((prev) => ({
         size,
         offsetX: Math.min(prev.offsetX, size - 1),
@@ -37,11 +72,35 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
       }));
     };
 
+    const [internalGridSize, setInternalGridSize, resetInternalGridSize] =
+      useShadowNumberValidationInput(
+        mapGrid.size,
+        setGridSize,
+        isGridSizeValid,
+        coerceGridSizeValue
+      );
+
+    const [internalOffsetX, setInternalOffsetX, resetInternalOffsetX] =
+      useShadowNumberValidationInput(
+        mapGrid.offsetX,
+        setOffsetX,
+        isOffsetValid,
+        coerceOffsetValue
+      );
+
+    const [internalOffsetY, setInternalOffsetY, resetInternalOffsetY] =
+      useShadowNumberValidationInput(
+        mapGrid.offsetY,
+        setOffsetY,
+        isOffsetValid,
+        coerceOffsetValue
+      );
+
     return (
       <Card
         className={classNames(
           "flex flex-wrap flex-col items-start gap-3",
-          className,
+          className
         )}
       >
         <div className="w-full">
@@ -49,14 +108,12 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             label="Cell size (px)"
             type="number"
             className="w-full"
-            min={2}
-            max={1000}
-            step={1}
-            value={mapGrid.size}
-            onChange={(e) => {
-              const v = e.currentTarget.valueAsNumber;
-              setSize(Number.isFinite(v) && v >= 2 ? Math.floor(v) : 2);
-            }}
+            min={mapGridConstants.minCellSize}
+            max={mapGridConstants.maxCellSize}
+            step={0.1}
+            value={internalGridSize}
+            onChange={setInternalGridSize}
+            onBlur={() => resetInternalGridSize()}
           />
         </div>
         <div className="w-full">
@@ -65,13 +122,11 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             type="number"
             className="w-full"
             min={0}
-            step={1}
+            step={0.1}
             max={mapGrid.size - 1}
-            value={mapGrid.offsetX}
-            onChange={(e) => {
-              const v = e.currentTarget.valueAsNumber;
-              setOffsetX(Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
-            }}
+            value={internalOffsetX}
+            onChange={setInternalOffsetX}
+            onBlur={() => resetInternalOffsetX()}
           />
         </div>
         <div className="w-full">
@@ -80,13 +135,11 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
             type="number"
             className="w-full"
             min={0}
-            step={1}
+            step={0.1}
             max={mapGrid.size - 1}
-            value={mapGrid.offsetY}
-            onChange={(e) => {
-              const v = e.currentTarget.valueAsNumber;
-              setOffsetY(Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
-            }}
+            value={internalOffsetY}
+            onChange={setInternalOffsetY}
+            onBlur={() => resetInternalOffsetY()}
           />
         </div>
         <Button
@@ -102,5 +155,5 @@ export const MapGridEditCard = memo<MapGridEditCardProps>(
         </Button>
       </Card>
     );
-  },
+  }
 );
