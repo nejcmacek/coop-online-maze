@@ -1,4 +1,4 @@
-# Copilot instructions for coop-online-maze
+# Agent instructions for coop-online-maze
 
 Purpose: enable AI agents to contribute quickly and safely by documenting the real patterns used in this repo today.
 
@@ -6,7 +6,7 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 
 - Stack: Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Biome for lint/format.
 - Scripts (package.json): `dev`/`start` run `server/index.ts` (Next.js plus the game's WebSocket server), `test` runs the unit tests; `lint` = `biome check`; `format` = `biome format --write`.
-- Path alias: `@/*` -> `src/*` (tsconfig). Prefer `import Button from "@/components/Button"`.
+- Path alias: `@/*` -> `src/*` (tsconfig). Prefer `import { Button } from "@/components/Button"`.
 - The game server decides everything (`server/Game.ts`), clients only send which directions they hold. Games live in memory.
 
 ## Repo map you'll touch most
@@ -16,7 +16,7 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 - `src/modules/game/` rules shared by server and client: grid, line of sight, ranking, and the message types (`protocol.ts`).
 - `src/modules/game-client/` the connection with the server; use `useGame()` for state and `useGameClient()` for actions.
 - `src/app/play/` the game screen; `GameRenderer.ts` draws it on a canvas.
-- Primitives in `src/components/`: `Button` (variants: primary/secondary/ghost; sizes: sm/md/lg), `TextField` (uses `useId`, labeled), `FileUpload` (hidden input, `onFileSelected`), `ColorPicker` (vivid palette + `<input type="color">`).
+- Primitives in `src/components/`: `Button` (variants: primary/secondary/ghost; sizes: sm/md/lg), `TextField` (uses `useId`, labeled), `FileUpload` (hidden input, `onFileSelected`), `Dialog`, `Card`, `Checkbox`.
 
 ## Styling and patterns
 
@@ -29,7 +29,7 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 
 ## Adding features (examples)
 
-- New primitive: add `src/components/Name.tsx`, export default, accept standard HTML props where possible; import with `@/components/Name`.
+- New primitive: add `src/components/Name.tsx` with a named export, accept standard HTML props where possible; import with `import { Name } from "@/components/Name"`.
 - If you introduce real routes, follow App Router under `src/app/<segment>/page.tsx` and keep styling consistent with existing panels.
 
 ## Integration points
@@ -39,7 +39,7 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 ## Guardrails
 
 - Keep TS strict happy; avoid `any` unless required.
-- Maintain a11y: labels/aria like in `TextField`, `ColorPicker`, `FileUpload`.
+- Maintain a11y: labels/aria like in `TextField`, `FileUpload`.
 - A new message goes into `ClientMessageSchema` or `ServerMessage` in `protocol.ts` first, both sides are typed against it.
 
 ## Code instructions:
