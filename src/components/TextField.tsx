@@ -9,6 +9,8 @@ export interface TextFieldProps
   supportText?: string;
   supportTextType?: "info" | "error";
   badge?: ReactNode;
+  /** Focuses the field when the dialog it's in opens. */
+  "data-autofocus"?: boolean;
 }
 
 export function TextField({

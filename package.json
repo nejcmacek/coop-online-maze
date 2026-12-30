@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "tsx server/index.ts",
     "build": "next build --turbopack",
-    "start": "next start",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "play": "bun run build && bun run start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test server/*.test.ts src/modules/game/*.test.ts src/app/play/*.test.ts",
     "lint": "biome check",
     "format": "biome format --write"
   },
@@ -16,6 +19,8 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-transition-group": "^4.4.5",
+    "tsx": "^4.23.18",
+    "ws": "^8.23.4",
     "zod": "^4.1.5"
   },
   "devDependencies": {
@@ -26,6 +31,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-transition-group": "^4.4.12",
+    "@types/ws": "^8.18.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

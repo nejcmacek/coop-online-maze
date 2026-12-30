@@ -1,4 +1,5 @@
-import { debounce, has } from "lodash";
+import { debounce } from "lodash";
+import { convertImageFileToDataUrl } from "@/utils/convertImageFileToDataUrl";
 import { useState, useMemo, useCallback, useRef } from "react";
 
 export type ImageLoadingState = "idle" | "loading" | "loaded" | "error";
@@ -59,8 +60,27 @@ export const useLoadImage = () => {
     [startLoadingImageDebounced, stopLoadingImage]
   );
 
+  /** Embeds a picked file into the level, since it has no URL others could load. */
+  const loadImageFile = useCallback(
+    async (file: File) => {
+      startLoadingImageDebounced.cancel();
+      setInputImageUrl("");
+      stopLoadingImage();
+      setState("loading");
+      const hash = hashRef.current;
+      try {
+        const dataUrl = await convertImageFileToDataUrl(file);
+        if (hashRef.current === hash) startLoadingImage(dataUrl);
+      } catch {
+        if (hashRef.current === hash) setState("error");
+      }
+    },
+    [startLoadingImage, startLoadingImageDebounced, stopLoadingImage]
+  );
+
   return {
     inputImageUrl,
+    loadImageFile,
     setInputImageUrl: processNewUrl,
     state,
     loadedImageUrl,

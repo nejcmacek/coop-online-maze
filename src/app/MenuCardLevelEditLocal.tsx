@@ -6,12 +6,13 @@ import { LocalSavesList } from "../components/LocalSavesList";
 import { useLocalSaves } from "@/modules/save-files/LocalSavesContext";
 import type { CardComponent } from "./types";
 import { useLevelParserAndLoader } from "./useLevelParserAndLoader";
+import { useOpenLevelInEditor } from "./useOpenLevelInEditor";
 
 const title = "Load locally stored level";
 
 export const MenuCardLevelEditLocal: CardComponent = ({ onGoBack }) => {
   const { saves } = useLocalSaves();
-  const { isBackButtonDisabled, loadSave, view } = useLevelParserAndLoader();
+  const { isBackButtonDisabled, loadSave, view } = useLevelParserAndLoader(useOpenLevelInEditor());
 
   const handleLoadSave = (name: string) => {
     const data = saves.get(name);

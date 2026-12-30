@@ -60,13 +60,13 @@ export function useCanvasControl({
         saveFile.map.start.row,
         saveFile.map.start.col
       );
+    }
 
-      if (saveFile.map.finish) {
-        canvasControl.setFinishCell(
-          saveFile.map.finish.row,
-          saveFile.map.finish.col
-        );
-      }
+    if (saveFile.map.finish) {
+      canvasControl.setFinishCell(
+        saveFile.map.finish.row,
+        saveFile.map.finish.col
+      );
     }
   }, [canvasControl, saveFile]);
 

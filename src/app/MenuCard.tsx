@@ -17,7 +17,7 @@ export const MenuCard: FC<PropsWithChildren<MenuCardProps>> = ({
   onGoBack,
 }) => {
   return (
-    <Card className="mx-auto w-lg flex flex-col gap-6">
+    <Card className="mx-auto w-lg max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem)] overflow-y-auto flex flex-col gap-6">
       <div className="relative">
         {showBackButton && (
           <Button

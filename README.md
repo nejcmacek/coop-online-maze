@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Coop Online Maze
 
-## Getting Started
+A multiplayer maze minigame for DnD sessions. One person hosts, everyone else joins from their own browser, and then it's a race to the finish with WASD, arrow keys, or a joystick on touch screens. You only see what's in your line of sight.
 
-First, run the development server:
+## Playing
+
+Needs [Bun](https://bun.sh) and Node.js.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run play
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This builds the app and serves it on port 3000 (set `PORT` to change it).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Open <http://localhost:3000>, choose **Host game**, and pick a maze.
+2. Share the link from the lobby. Others need to be in the same network, or go through a tunnel to this computer.
+3. Press **Start game**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+By default the host watches the whole maze, with an option in the lobby to play along. The lobby also has the speed and fog settings.
 
-## Learn More
+A reload or a lost connection doesn't cost anyone their place. Games are kept in the server's memory though, so stopping the server ends them.
 
-To learn more about Next.js, take a look at the following resources:
+## Making mazes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Choose **Level editor** and load a map image, by URL or from your computer. Align the grid with the map, draw the walls, and set the start and the finish. Levels are stored in your browser, or can be downloaded as a file.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development
 
-## Deploy on Vercel
+| Command | |
+|---|---|
+| `bun run dev` | development server; changes in `server/` need a restart |
+| `bun run test` | tests of the game's rules |
+| `bun run typecheck` | |
+| `bun run lint` | |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+How it works:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `server/` runs Next.js together with a WebSocket server. `Game.ts` holds the rules: on every tick, each pawn moves by at most one cell, all at the same time. Clients only send which keys are held.
+- `src/modules/game/` is shared by the server and the browser: the grid, line of sight, and the messages between the two.
+- `src/app/play/GameRenderer.ts` draws the game. The line of sight is ray-traced from the pawn (`visibility.ts`), then its outline is widened to reveal a third of the walls, and blurred.
+- The whole maze is sent to everyone and hidden in the browser, so the fog isn't protection against cheating.

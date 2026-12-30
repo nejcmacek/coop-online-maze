@@ -14,6 +14,7 @@ export function SaveMapButton({ getMapData }: SaveMapButtonProps) {
   const { saves, saveLocalSave } = useLocalSaves();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const curatedName = name.trim();
   const isNameValid = curatedName.length > 0;
 
@@ -34,7 +35,15 @@ export function SaveMapButton({ getMapData }: SaveMapButtonProps) {
     const mapData = getMapData();
     if (!mapData) return false;
 
-    saveLocalSave(customName, mapData);
+    try {
+      saveLocalSave(customName, mapData);
+    } catch {
+      setError(
+        "There's no space left in local storage. Delete some saves, or download the level instead."
+      );
+      return false;
+    }
+    setError(null);
     setIsDialogOpen(false);
 
     return true;
@@ -68,16 +77,17 @@ export function SaveMapButton({ getMapData }: SaveMapButtonProps) {
             method="dialog"
           >
             <TextField
-              autoFocus
+              data-autofocus
               label="Save as new level:"
               placeholder="Level name"
               className="flex-1"
               value={name}
               onChange={(e) => setName(e.target.value)}
               supportText={
-                showAlreadyExistsWarning
+                error ??
+                (showAlreadyExistsWarning
                   ? "A save with this name already exists, it will be overridden."
-                  : undefined
+                  : undefined)
               }
               supportTextType="error"
             />

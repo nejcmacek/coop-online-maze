@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/modules/theme/ThemeContext";
 import { LocalSavesProvider } from "@/modules/save-files/LocalSavesContext";
+import { GameClientProvider } from "@/modules/game-client/GameClientContext";
 import { LevelDataProvider } from "@/modules/level-loader/LevelData";
 
 const geistSans = Geist({
@@ -32,7 +33,9 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <LevelDataProvider>
-            <LocalSavesProvider>{children}</LocalSavesProvider>
+            <LocalSavesProvider>
+              <GameClientProvider>{children}</GameClientProvider>
+            </LocalSavesProvider>
           </LevelDataProvider>
         </ThemeProvider>
       </body>

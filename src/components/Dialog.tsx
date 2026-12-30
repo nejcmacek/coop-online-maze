@@ -31,6 +31,10 @@ export function Dialog({
   useEffect(() => {
     if (isOpen) {
       dialogRef.current?.showModal();
+      // React's own autoFocus only works on mount, and not when opening a dialog
+      dialogRef.current
+        ?.querySelector<HTMLElement>("[data-autofocus]")
+        ?.focus();
     } else {
       dialogRef.current?.close();
     }
@@ -61,7 +65,7 @@ export function Dialog({
     <dialog
       ref={dialogRef}
       className={classNames(
-        "max-w-screen max-h-screen h-screen w-screen",
+        "max-w-screen max-h-screen h-screen w-screen text-foreground",
         "bg-transparent backdrop:bg-background/50 backdrop-blur-sm transition-discrete duration-200",
         "starting:open:backdrop:bg-background/0 starting:open:backdrop-blur-none starting:open:[&>div]:scale-75 starting:open:[&>div]:opacity-0",
         "not-open:backdrop:bg-background/0 not-open:backdrop-blur-none not-open:[&>div]:scale-75 not-open:[&>div]:opacity-0",

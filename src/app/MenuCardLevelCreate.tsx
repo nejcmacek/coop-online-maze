@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button";
+import { FileUpload } from "@/components/FileUpload";
 import { LoadingBar } from "@/components/LoadingBar";
 import { TextField } from "@/components/TextField";
 import { MenuCard } from "./MenuCard";
@@ -14,8 +15,14 @@ import { ProgressBar } from "@/components/ProgressBar";
 const title = "Create a level";
 
 export const MenuCardLevelCreate: CardComponent = ({ onGoBack }) => {
-  const { inputImageUrl, loadedImageUrl, setInputImageUrl, state, image } =
-    useLoadImage();
+  const {
+    inputImageUrl,
+    loadedImageUrl,
+    loadImageFile,
+    setInputImageUrl,
+    state,
+    image,
+  } = useLoadImage();
   const { setLevelData } = useLevelData();
   const router = useRouter();
   const [isNavigating, setIsNavigating] = useState(false);
@@ -42,6 +49,14 @@ export const MenuCardLevelCreate: CardComponent = ({ onGoBack }) => {
           onChange={(e) => setInputImageUrl(e.target.value)}
           disabled={isNavigating}
         />
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-foreground/60 select-none">
+            Or use an image from this computer:
+          </p>
+          <FileUpload accept="image/*" onFileSelected={loadImageFile}>
+            Choose image
+          </FileUpload>
+        </div>
         <div className="flex flex-col gap-2">
           <div className="aspect-video w-full relative rounded-md overflow-hidden">
             {loadedImageUrl && (

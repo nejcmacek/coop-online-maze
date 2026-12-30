@@ -10,7 +10,7 @@ export const FullScreenMessage: FC<FullScreenMessageProps> = ({
   button,
 }) => (
   <div className="h-full flex flex-col items-center justify-center gap-4 p-12">
-    <p>{message}</p>
+    <div>{message}</div>
     {button}
   </div>
 );

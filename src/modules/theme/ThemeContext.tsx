@@ -27,15 +27,15 @@ export const useTheme = () => useSafeContext(ThemeContext);
 export const ThemeProvider: FC<PropsWithChildren> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>("system");
 
-  useEffect(() => {
-    const stored = getStoredTheme();
-    setTheme(stored);
-  }, []);
-
   const applyTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme);
     applyThemeUtil(newTheme);
   }, []);
+
+  useEffect(() => {
+    const stored = getStoredTheme();
+    applyTheme(stored);
+  }, [applyTheme]);
 
   const value = useMemo(() => ({ theme, applyTheme }), [theme, applyTheme]);
 

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Button } from "@/components/Button";
-import { useRouter } from "next/navigation";
 import { useLevelLoader } from "@/modules/level-loader/useLevelLoader";
 import {
   type SaveFileParsingError,
@@ -8,14 +7,20 @@ import {
 } from "@/modules/save-files/tryParseSaveFile";
 import { useTimeoutIndicator } from "@/utils/useTimeout";
 import { LoadingBar } from "@/components/LoadingBar";
-import { useLevelData } from "@/modules/level-loader/LevelData";
 import type { SaveFileType } from "@/modules/save-files/schemas/latest";
 
-export const useLevelParserAndLoader = () => {
-  const router = useRouter();
+export interface LoadedLevel {
+  saveFile: SaveFileType;
+  image: HTMLImageElement;
+}
+
+export const useLevelParserAndLoader = (
+  onLoaded: (level: LoadedLevel) => void
+) => {
   const { error, state, image, loadLevel, resetOrCancel } = useLevelLoader();
   const internalLevelDataRef = useRef<SaveFileType | null>(null); // stores level data from loading start till redirect
-  const { setLevelData } = useLevelData();
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
   const { hasElapsed: showCancelButtonAfterDelay, start: startLoadingTimeout } =
     useTimeoutIndicator();
   const [parsingError, setParsingError] = useState<SaveFileParsingError | null>(
@@ -36,6 +41,7 @@ export const useLevelParserAndLoader = () => {
 
   const handleRetryAfterParsingError = () => {
     setParsingError(null);
+    resetOrCancel();
   };
 
   const handleRetryAfterLoadingError = () => {
@@ -50,13 +56,10 @@ export const useLevelParserAndLoader = () => {
     if (state !== "loaded") return;
     if (!image) return;
     if (!internalLevelDataRef.current) return;
-    setLevelData({
-      image,
-      imageUrl: internalLevelDataRef.current.image,
-      saveFile: internalLevelDataRef.current,
-    });
-    router.push("/edit-level");
-  }, [state, router, image, setLevelData]);
+    const saveFile = internalLevelDataRef.current;
+    internalLevelDataRef.current = null;
+    onLoadedRef.current({ saveFile, image });
+  }, [state, image]);
 
   let view: ReactNode = null;
 
@@ -115,5 +118,11 @@ export const useLevelParserAndLoader = () => {
     );
   }
 
-  return { isBackButtonDisabled, loadSave, setError: setParsingError, view };
+  return {
+    isBackButtonDisabled: isBackButtonDisabled && !parsingError,
+    loadSave,
+    reset: resetOrCancel,
+    setError: setParsingError,
+    view,
+  };
 };

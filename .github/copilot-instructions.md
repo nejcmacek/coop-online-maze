@@ -5,14 +5,17 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 ## Quick facts
 
 - Stack: Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Biome for lint/format.
-- Scripts (package.json): dev/build use Turbopack; `lint` = `biome check`; `format` = `biome format --write`.
+- Scripts (package.json): `dev`/`start` run `server/index.ts` (Next.js plus the game's WebSocket server), `test` runs the unit tests; `lint` = `biome check`; `format` = `biome format --write`.
 - Path alias: `@/*` -> `src/*` (tsconfig). Prefer `import Button from "@/components/Button"`.
-- Current scope: client-only UI prototype (menus/forms/upload) — no API/server routes yet.
+- The game server decides everything (`server/Game.ts`), clients only send which directions they hold. Games live in memory.
 
 ## Repo map you'll touch most
 
 - `src/app/layout.tsx` global shell (Geist fonts via `next/font`, theme CSS vars, metadata).
 - `src/app/page.tsx` home screen and panel navigation state machine.
+- `src/modules/game/` rules shared by server and client: grid, line of sight, ranking, and the message types (`protocol.ts`).
+- `src/modules/game-client/` the connection with the server; use `useGame()` for state and `useGameClient()` for actions.
+- `src/app/play/` the game screen; `GameRenderer.ts` draws it on a canvas.
 - Primitives in `src/components/`: `Button` (variants: primary/secondary/ghost; sizes: sm/md/lg), `TextField` (uses `useId`, labeled), `FileUpload` (hidden input, `onFileSelected`), `ColorPicker` (vivid palette + `<input type="color">`).
 
 ## Styling and patterns
@@ -31,13 +34,13 @@ Purpose: enable AI agents to contribute quickly and safely by documenting the re
 
 ## Integration points
 
-- Fonts/theme from `layout.tsx` and `globals.css`; PostCSS uses `@tailwindcss/postcss` via `postcss.config.mjs`. No external APIs yet — UI actions implying networking are placeholders.
+- Fonts/theme from `layout.tsx` and `globals.css`; PostCSS uses `@tailwindcss/postcss` via `postcss.config.mjs`.
 
 ## Guardrails
 
 - Keep TS strict happy; avoid `any` unless required.
 - Maintain a11y: labels/aria like in `TextField`, `ColorPicker`, `FileUpload`.
-- Don't invent backend calls or data contracts; stub UI only until API exists.
+- A new message goes into `ClientMessageSchema` or `ServerMessage` in `protocol.ts` first, both sides are typed against it.
 
 ## Code instructions:
 
