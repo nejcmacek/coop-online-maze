@@ -12,6 +12,8 @@ import type {
 export const countdownMs = 3000;
 /** How long a place is kept between rounds for someone who lost connection. */
 export const absenceGraceMs = 20_000;
+/** Longer delays, when the server is struggling, aren't caught up with. */
+const maxTimerDelayMs = 50;
 
 const playerColors = [
   "#ef4444",
@@ -40,10 +42,14 @@ interface Member {
   disconnectedAt: number | null;
   row: number;
   col: number;
-  finishTick: number | null;
+  finishMs: number | null;
   held: Direction[];
-  /** A key press that no tick has handled yet. */
+  /** A key press while the pawn was resting, so it hasn't been handled yet. */
   pressed: Direction | null;
+  /** When the pawn may move again, in the round's time. */
+  restsUntilMs: number;
+  /** Set while the pawn is resting after a move. */
+  restTimer: NodeJS.Timeout | null;
 }
 
 /** One hosted game. It owns all the rules, clients only send which keys they hold. */
@@ -51,10 +57,12 @@ export class Game {
   private readonly members = new Map<string, Member>();
   private phase: GamePhase = "lobby";
   private isPaused = false;
-  private tick = 0;
+  private elapsedBeforeMs = 0;
+  /** `null` while the round's clock is stopped. */
+  private clockStartedAt: number | null = null;
   private countdownEndsAt = 0;
   private grid: MazeGrid;
-  private timer: NodeJS.Timeout | null = null;
+  private countdownTimer: NodeJS.Timeout | null = null;
   private settings: GameSettings = {
     tickMs: 170,
     viewRange: null,
@@ -88,9 +96,11 @@ export class Game {
       disconnectedAt: null,
       row,
       col,
-      finishTick: null,
+      finishMs: null,
       held: [],
       pressed: null,
+      restsUntilMs: 0,
+      restTimer: null,
     };
     this.members.set(member.id, member);
     return member;
@@ -132,6 +142,9 @@ export class Game {
   }
 
   remove(memberId: string) {
+    const member = this.members.get(memberId);
+    if (!member) return;
+    clearRest(member);
     this.members.delete(memberId);
     this.finishIfEveryoneIsDone();
     this.broadcastState();
@@ -169,40 +182,41 @@ export class Game {
     this.resetPlayers();
     this.phase = "countdown";
     this.countdownEndsAt = Date.now() + countdownMs;
-    this.setTimer(setTimeout(() => this.run(), countdownMs));
+    this.countdownTimer = setTimeout(() => this.run(), countdownMs);
     this.broadcastState();
   }
 
   private run() {
     this.phase = "running";
-    this.setTimer(setInterval(() => this.advance(), this.settings.tickMs));
     this.finishIfEveryoneIsDone();
+    if (this.phase === "running") this.resumeMovement();
     this.broadcastState();
   }
 
   setPaused(isPaused: boolean) {
-    if (this.phase !== "running") return;
+    if (this.phase !== "running" || this.isPaused === isPaused) return;
     this.isPaused = isPaused;
+    if (isPaused) this.stopMovement();
+    else this.resumeMovement();
     this.broadcastState();
   }
 
   end() {
     if (this.phase !== "running" && this.phase !== "countdown") return;
-    this.setTimer(null);
-    this.phase = "finished";
-    this.isPaused = false;
+    this.finish();
     this.broadcastState();
   }
 
   returnToLobby() {
-    this.setTimer(null);
+    this.cancelCountdown();
     this.phase = "lobby";
     this.resetPlayers();
     this.removeAbsent();
   }
 
   close(message: string) {
-    this.setTimer(null);
+    this.cancelCountdown();
+    this.stopMovement();
     this.broadcast({ type: "closed", message });
     this.members.clear();
   }
@@ -213,41 +227,58 @@ export class Game {
     const member = this.members.get(memberId);
     if (!member) return;
     member.held = held;
+    if (!this.canMove) return;
     if (pressed) member.pressed = pressed;
+    // while a pawn is resting, its timer handles the input instead
+    if (!member.restTimer) this.movePlayer(member, this.getElapsedMs());
   }
 
-  /** Moves every pawn by at most one cell, all at the same time. */
-  advance() {
-    if (this.phase !== "running" || this.isPaused) return;
-    this.tick++;
-    let hasSomeoneFinished = false;
+  private get canMove() {
+    return this.phase === "running" && !this.isPaused;
+  }
 
-    for (const player of this.getPlayers()) {
-      if (player.finishTick !== null) continue;
-      this.movePlayer(player);
-      if (this.isAtFinish(player)) {
-        player.finishTick = this.tick;
-        hasSomeoneFinished = true;
-      }
-    }
+  /**
+   * Moves a pawn by one cell, after which it rests for a tick. A pawn that
+   * stands still isn't resting, so its next move happens right away.
+   */
+  private movePlayer(player: Member, atMs: number) {
+    if (!this.canMove || !player.isPlaying || player.finishMs !== null) return;
+    if (!this.step(player)) return;
 
     this.broadcast({
-      type: "tick",
-      tick: this.tick,
-      positions: this.getPlayers().map(({ id, row, col }) => [id, row, col]),
+      type: "move",
+      position: [player.id, player.row, player.col],
     });
 
-    if (hasSomeoneFinished) {
+    if (this.isAtFinish(player)) {
+      player.finishMs = atMs;
       this.finishIfEveryoneIsDone();
       this.broadcastState();
+      return;
     }
+    player.restsUntilMs = atMs + this.settings.tickMs;
+    this.rest(player);
+  }
+
+  private rest(player: Member) {
+    const { restsUntilMs } = player;
+    player.restTimer = setTimeout(
+      () => {
+        player.restTimer = null;
+        // Timers fire slightly late. Counting from when the move was due keeps
+        // that from adding up, so holding a key is equally fast for everyone.
+        const earliestMs = this.getElapsedMs() - maxTimerDelayMs;
+        this.movePlayer(player, Math.max(restsUntilMs, earliestMs));
+      },
+      Math.max(0, restsUntilMs - this.getElapsedMs()),
+    );
   }
 
   /**
    * Takes the first direction that isn't blocked. That way holding a second key
-   * ahead of a junction turns there, without having to hit the exact tick.
+   * ahead of a junction turns there, without having to hit the exact moment.
    */
-  private movePlayer(player: Member) {
+  private step(player: Member) {
     const candidates = player.pressed
       ? [player.pressed, ...player.held]
       : player.held;
@@ -260,8 +291,31 @@ export class Game {
       if (this.grid.isWall(row, col)) continue;
       player.row = row;
       player.col = col;
-      return;
+      return true;
     }
+    return false;
+  }
+
+  /** Starts the clock, and lets everyone go who already holds a direction. */
+  private resumeMovement() {
+    this.clockStartedAt = Date.now();
+    const elapsedMs = this.getElapsedMs();
+    for (const player of this.getPlayers()) {
+      if (player.restsUntilMs > elapsedMs) this.rest(player);
+      else this.movePlayer(player, elapsedMs);
+    }
+  }
+
+  private stopMovement() {
+    this.elapsedBeforeMs = this.getElapsedMs();
+    this.clockStartedAt = null;
+    for (const member of this.members.values()) clearRest(member);
+  }
+
+  /** How long the round has been going on, without the pauses. */
+  private getElapsedMs() {
+    if (this.clockStartedAt === null) return this.elapsedBeforeMs;
+    return this.elapsedBeforeMs + Date.now() - this.clockStartedAt;
   }
 
   private isAtFinish({ row, col }: Member) {
@@ -272,14 +326,18 @@ export class Game {
   private finishIfEveryoneIsDone() {
     if (this.phase !== "running") return;
     const players = this.getPlayers();
-    const hasWinner = players.some(({ finishTick }) => finishTick !== null);
+    const hasWinner = players.some(({ finishMs }) => finishMs !== null);
     const isAnyoneLeft = players.some(
-      ({ finishTick, send }) => finishTick === null && send !== null,
+      ({ finishMs, send }) => finishMs === null && send !== null,
     );
     // without a winner, those who lost connection may still come back
     const isOver = players.length === 0 || (hasWinner && !isAnyoneLeft);
-    if (!isOver) return;
-    this.setTimer(null);
+    if (isOver) this.finish();
+  }
+
+  private finish() {
+    this.cancelCountdown();
+    this.stopMovement();
     this.phase = "finished";
     this.isPaused = false;
   }
@@ -290,7 +348,7 @@ export class Game {
     return {
       phase: this.phase,
       isPaused: this.isPaused,
-      tick: this.tick,
+      elapsedMs: this.getElapsedMs(),
       countdownMs:
         this.phase === "countdown"
           ? Math.max(0, this.countdownEndsAt - Date.now())
@@ -313,17 +371,23 @@ export class Game {
 
   private resetPlayers() {
     const { row, col } = this.getStart();
-    this.tick = 0;
+    this.stopMovement();
+    this.elapsedBeforeMs = 0;
     this.isPaused = false;
     for (const member of this.members.values()) {
-      Object.assign(member, { row, col, finishTick: null, pressed: null });
+      Object.assign(member, {
+        row,
+        col,
+        finishMs: null,
+        pressed: null,
+        restsUntilMs: 0,
+      });
     }
   }
 
-  private setTimer(timer: NodeJS.Timeout | null) {
-    // also clears intervals
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = timer;
+  private cancelCountdown() {
+    if (this.countdownTimer) clearTimeout(this.countdownTimer);
+    this.countdownTimer = null;
   }
 
   private broadcast(message: ServerMessage) {
@@ -357,15 +421,20 @@ function createGrid({ rows, cols, saveFile }: GameLevel) {
   return new MazeGrid(rows, cols, saveFile.map.walls);
 }
 
+function clearRest(member: Member) {
+  if (member.restTimer) clearTimeout(member.restTimer);
+  member.restTimer = null;
+}
+
 function toPlayerView(member: Member): PlayerView {
-  const { id, name, color, row, col, finishTick, isHost, send } = member;
+  const { id, name, color, row, col, finishMs, isHost, send } = member;
   return {
     id,
     name,
     color,
     row,
     col,
-    finishTick,
+    finishMs,
     isHost,
     isConnected: send !== null,
   };

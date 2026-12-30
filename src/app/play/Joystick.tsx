@@ -1,9 +1,9 @@
-import { type FC, type PointerEvent, useEffect, useRef, useState } from "react";
-import type { Direction } from "@/modules/game/grid";
-import { useGameClient } from "@/modules/game-client/GameClientContext";
+import { type FC, type PointerEvent, useState } from "react";
 import { getJoystickDirections } from "./getJoystickDirections";
+import { useHeldDirections } from "./useHeldDirections";
 
 const reachPx = 44;
+const deadZonePx = 14;
 
 interface Drag {
   pointerId: number;
@@ -16,23 +16,8 @@ interface Drag {
  * appears under the finger. It ignores the mouse, which has a keyboard next to it.
  */
 export const Joystick: FC = () => {
-  const client = useGameClient();
   const [drag, setDrag] = useState<Drag | null>(null);
-  const heldRef = useRef<Direction[]>([]);
-
-  const hold = (held: Direction[]) => {
-    if (held.join() === heldRef.current.join()) return;
-    // a quick flick should move by a cell, even if it ends before the next tick
-    const isFlick = heldRef.current.length === 0;
-    heldRef.current = held;
-    client.sendInput(held, isFlick ? held[0] : undefined);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (heldRef.current.length > 0) client.sendInput([]);
-    };
-  }, [client]);
+  const hold = useHeldDirections();
 
   const handlePointerDown = (e: PointerEvent) => {
     if (e.pointerType === "mouse" || drag) return;
@@ -53,7 +38,7 @@ export const Joystick: FC = () => {
     const y = e.clientY - rect.top - drag.origin.y;
     const shrink = Math.min(1, reachPx / Math.max(1, Math.hypot(x, y)));
     setDrag({ ...drag, offset: { x: x * shrink, y: y * shrink } });
-    hold(getJoystickDirections(x, y));
+    hold(getJoystickDirections(x, y, deadZonePx));
   };
 
   const handlePointerEnd = (e: PointerEvent) => {

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PlayerView } from "./protocol";
-import { formatRank, formatTicks, rankPlayers } from "./ranking";
+import { formatRank, formatTime, rankPlayers } from "./ranking";
 
-const player = (id: string, finishTick: number | null) =>
-  ({ id, finishTick }) as PlayerView;
+const player = (id: string, finishMs: number | null) =>
+  ({ id, finishMs }) as PlayerView;
 
-test("players who finish on the same tick share a rank", () => {
+test("players who finish at the same moment share a rank", () => {
   const ranked = rankPlayers([
     player("a", null),
     player("b", 20),
@@ -35,6 +35,6 @@ test("formats ranks and times", () => {
     "21st",
     "113th",
   ]);
-  assert.equal(formatTicks(0, 170), "0:00.0");
-  assert.equal(formatTicks(400, 170), "1:08.0");
+  assert.equal(formatTime(0), "0:00.0");
+  assert.equal(formatTime(68_000), "1:08.0");
 });

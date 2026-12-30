@@ -2,12 +2,11 @@ import classNames from "classnames";
 import type { FC } from "react";
 import { PlayerBadge } from "@/components/PlayerBadge";
 import type { PlayerView } from "@/modules/game/protocol";
-import { formatRank, formatTicks, rankPlayers } from "@/modules/game/ranking";
+import { formatRank, formatTime, rankPlayers } from "@/modules/game/ranking";
 
 export interface ScoreListProps {
   players: PlayerView[];
   selfId: string;
-  tickMs: number;
   isGameOver: boolean;
 }
 
@@ -20,7 +19,6 @@ const rankColors: Record<number, string> = {
 export const ScoreList: FC<ScoreListProps> = ({
   players,
   selfId,
-  tickMs,
   isGameOver,
 }) => {
   return (
@@ -39,8 +37,8 @@ export const ScoreList: FC<ScoreListProps> = ({
             <PlayerBadge {...player} isSelf={player.id === selfId} />
           </div>
           <span className="shrink-0 font-mono text-sm tabular-nums text-foreground/60 select-none">
-            {player.finishTick !== null
-              ? formatTicks(player.finishTick, tickMs)
+            {player.finishMs !== null
+              ? formatTime(player.finishMs)
               : isGameOver
                 ? "lost"
                 : "in maze"}

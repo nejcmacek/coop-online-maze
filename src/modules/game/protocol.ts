@@ -12,6 +12,7 @@ export const closeCodeReplaced = 4001;
 
 export const maxNameLength = 20;
 
+/** A tick is the shortest time between two moves of the same pawn. */
 export const gameSpeeds = [
   { label: "Slow", tickMs: 240 },
   { label: "Normal", tickMs: 170 },
@@ -81,7 +82,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("input"),
     held: z.array(z.enum(directions)).max(4),
-    /** Set when a key was just pressed, so that quick taps between ticks count. */
+    /** Set when a key was just pressed, so that quick taps between two moves count. */
     pressed: z.enum(directions).optional(),
   }),
 
@@ -115,7 +116,8 @@ export interface PlayerView {
   color: string;
   row: number;
   col: number;
-  finishTick: number | null;
+  /** Time from the start to the finish. `null` while still in the maze. */
+  finishMs: number | null;
   isConnected: boolean;
   isHost: boolean;
 }
@@ -123,7 +125,8 @@ export interface PlayerView {
 export interface GameState {
   phase: GamePhase;
   isPaused: boolean;
-  tick: number;
+  /** How long the round has been going on, without the pauses. */
+  elapsedMs: number;
   /** Time left till the start, only during the countdown. */
   countdownMs: number;
   settings: GameSettings;
@@ -149,7 +152,7 @@ export type ServerMessage =
   | { type: "welcome"; session: GameSession }
   | { type: "level"; level: GameLevel }
   | { type: "state"; state: GameState }
-  | { type: "tick"; tick: number; positions: PawnPosition[] }
+  | { type: "move"; position: PawnPosition }
   | { type: "error"; message: string }
   /** The game or the person's place in it is gone. */
   | { type: "closed"; message: string };

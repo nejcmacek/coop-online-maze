@@ -1,23 +1,35 @@
 import { type FC, useEffect, useState } from "react";
-import { formatTicks } from "@/modules/game/ranking";
-import { useGameClient } from "@/modules/game-client/GameClientContext";
+import { formatTime } from "@/modules/game/ranking";
 
 export interface GameClockProps {
-  /** Tick from the last full state, until the next one arrives. */
-  tick: number;
-  tickMs: number;
+  /** The round's time when the last state was received. */
+  elapsedMs: number;
+  /** When that was, by `performance.now()`. */
+  receivedAt: number;
+  isRunning: boolean;
 }
 
-export const GameClock: FC<GameClockProps> = ({ tick, tickMs }) => {
-  const client = useGameClient();
-  const [currentTick, setCurrentTick] = useState(tick);
+export const GameClock: FC<GameClockProps> = ({
+  elapsedMs,
+  receivedAt,
+  isRunning,
+}) => {
+  const [currentMs, setCurrentMs] = useState(elapsedMs);
 
-  useEffect(() => setCurrentTick(tick), [tick]);
-  useEffect(() => client.subscribeToTicks(setCurrentTick), [client]);
+  useEffect(() => {
+    const update = () =>
+      setCurrentMs(
+        isRunning ? elapsedMs + performance.now() - receivedAt : elapsedMs,
+      );
+    update();
+    if (!isRunning) return;
+    const interval = setInterval(update, 100);
+    return () => clearInterval(interval);
+  }, [elapsedMs, receivedAt, isRunning]);
 
   return (
     <span className="font-mono tabular-nums select-none">
-      {formatTicks(currentTick, tickMs)}
+      {formatTime(currentMs)}
     </span>
   );
 };

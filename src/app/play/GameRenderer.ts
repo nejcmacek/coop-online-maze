@@ -166,11 +166,10 @@ export class GameRenderer {
     this.arrangePawns();
   }
 
-  movePawns(positions: PawnPosition[]) {
-    for (const [id, row, col] of positions) {
-      const pawn = this.pawns.get(id);
-      if (pawn) pawn.cell = { row, col };
-    }
+  movePawn([id, row, col]: PawnPosition) {
+    const pawn = this.pawns.get(id);
+    if (!pawn) return;
+    pawn.cell = { row, col };
     this.arrangePawns();
   }
 
@@ -299,7 +298,7 @@ export class GameRenderer {
       x: lerp(from.x, to.x, progress),
       y: lerp(from.y, to.y, progress),
     };
-    // a turn after a late tick may cut a corner, where nothing would be visible
+    // a turn right after a late move may cut a corner, where nothing would be visible
     const isInWall = this.grid.isWall(
       Math.floor(current.y),
       Math.floor(current.x),

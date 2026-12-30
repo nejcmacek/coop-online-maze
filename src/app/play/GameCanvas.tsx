@@ -61,8 +61,7 @@ export const GameCanvas: FC<PropsWithChildren<GameCanvasProps>> = ({
   }, [renderer, phase]);
 
   useEffect(
-    () =>
-      client.subscribeToTicks((_, positions) => renderer?.movePawns(positions)),
+    () => client.subscribeToMoves((position) => renderer?.movePawn(position)),
     [client, renderer],
   );
 

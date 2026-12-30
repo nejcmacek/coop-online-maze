@@ -25,6 +25,7 @@ import { GameCanvas } from "./GameCanvas";
 import { GameClock } from "./GameClock";
 import { Joystick } from "./Joystick";
 import { ScoreList } from "./ScoreList";
+import { useGamepad } from "./useGamepad";
 import { useMovementKeys } from "./useMovementKeys";
 
 export interface GameScreenProps {
@@ -36,7 +37,7 @@ export interface GameScreenProps {
 export const GameScreen: FC<GameScreenProps> = ({ session, level, state }) => {
   const client = useGameClient();
   const router = useRouter();
-  const { image, isReconnecting } = useGame();
+  const { image, isReconnecting, stateReceivedAt } = useGame();
   const { quickDialog, showQuickDialog } = useQuickDialog();
   const [areResultsOpen, setAreResultsOpen] = useState(false);
   const [isScoreboardOpen, setIsScoreboardOpen] = useState(
@@ -54,6 +55,7 @@ export const GameScreen: FC<GameScreenProps> = ({ session, level, state }) => {
   const canPlayAgain = players.some(({ isConnected }) => isConnected);
 
   useMovementKeys(isInMaze);
+  useGamepad(isInMaze);
 
   useEffect(() => setAreResultsOpen(isGameOver), [isGameOver]);
 
@@ -71,12 +73,7 @@ export const GameScreen: FC<GameScreenProps> = ({ session, level, state }) => {
   };
 
   const scoreList = (
-    <ScoreList
-      players={players}
-      selfId={selfId}
-      tickMs={settings.tickMs}
-      isGameOver={isGameOver}
-    />
+    <ScoreList players={players} selfId={selfId} isGameOver={isGameOver} />
   );
 
   const nextRoundButtons = isHost && (
@@ -142,7 +139,11 @@ export const GameScreen: FC<GameScreenProps> = ({ session, level, state }) => {
             onClick={() => setIsScoreboardOpen((prev) => !prev)}
           >
             <span className="font-semibold select-none">Scoreboard</span>
-            <GameClock tick={state.tick} tickMs={settings.tickMs} />
+            <GameClock
+              elapsedMs={state.elapsedMs}
+              receivedAt={stateReceivedAt}
+              isRunning={phase === "running" && !isPaused}
+            />
           </button>
           {isScoreboardOpen && (
             <div className="min-h-0 overflow-y-auto">{scoreList}</div>

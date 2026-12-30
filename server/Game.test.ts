@@ -43,7 +43,10 @@ function startGame(
   for (const { id } of players) game.connect(id, () => {});
   game.start();
 
-  const tick = (count = 1) => mock.timers.tick(count * 170);
+  // in small steps, as timers set along the way would otherwise start at the end
+  const tick = (count = 1) => {
+    for (let ms = 0; ms < count * 170; ms++) mock.timers.tick(1);
+  };
   const position = (index: number) => {
     const { row, col } = game.getState().players[index];
     return [row, col];
@@ -52,13 +55,36 @@ function startGame(
 }
 
 test("nobody moves before the countdown ends", (t) => {
-  const { game, players, tick, position } = startGame(t, 1);
+  const { game, players, position } = startGame(t, 1);
   game.setInput(players[0].id, ["right"]);
   mock.timers.tick(countdownMs - 1);
   assert.equal(game.getState().phase, "countdown");
   assert.deepEqual(position(0), [1, 1]);
   mock.timers.tick(1);
-  tick();
+  assert.deepEqual(position(0), [1, 2]);
+});
+
+test("after standing still, a move doesn't wait", (t) => {
+  const { game, players, position } = startGame(t, 1);
+  const { id } = players[0];
+  mock.timers.tick(countdownMs + 1234);
+  game.setInput(id, ["right"], "right");
+  assert.deepEqual(position(0), [1, 2]);
+
+  // the next one is a full tick after it, whatever the player does
+  mock.timers.tick(169);
+  game.setInput(id, []);
+  game.setInput(id, ["right"], "right");
+  assert.deepEqual(position(0), [1, 2]);
+  mock.timers.tick(1);
+  assert.deepEqual(position(0), [1, 3]);
+});
+
+test("bumping into a wall doesn't cost any time", (t) => {
+  const { game, players, position } = startGame(t, 1);
+  mock.timers.tick(countdownMs + 10);
+  game.setInput(players[0].id, ["up"], "up");
+  game.setInput(players[0].id, ["right"], "right");
   assert.deepEqual(position(0), [1, 2]);
 });
 
@@ -70,7 +96,6 @@ test("spamming keys isn't faster than holding one", (t) => {
     game.setInput(players[1].id, [], undefined);
     game.setInput(players[1].id, ["right"], "right");
   }
-  tick();
   assert.deepEqual(position(0), [1, 2]);
   assert.deepEqual(position(1), [1, 2]);
   tick();
@@ -78,7 +103,7 @@ test("spamming keys isn't faster than holding one", (t) => {
   assert.deepEqual(position(1), [1, 3]);
 });
 
-test("a quick tap between two ticks moves by exactly one cell", (t) => {
+test("a quick tap moves by exactly one cell", (t) => {
   const { game, players, tick, position } = startGame(t, 1);
   mock.timers.tick(countdownMs);
   game.setInput(players[0].id, ["right"], "right");
@@ -94,7 +119,6 @@ test("walls block, and the next held direction is used instead", (t) => {
   tick(2);
   assert.deepEqual(position(0), [1, 1]);
   game.setInput(players[0].id, ["up", "right"], "up");
-  tick();
   assert.deepEqual(position(0), [1, 2]);
 });
 
@@ -102,14 +126,14 @@ test("the game ends once everyone who's connected has finished", (t) => {
   const { game, players, tick } = startGame(t, 3);
   mock.timers.tick(countdownMs);
   game.setInput(players[0].id, ["right"]);
-  tick();
+  mock.timers.tick(100);
   game.setInput(players[1].id, ["right"]);
   tick(3);
   const state = game.getState();
   assert.equal(state.phase, "running");
   assert.deepEqual(
-    state.players.map((p) => p.finishTick),
-    [3, 4, null],
+    state.players.map((p) => p.finishMs),
+    [340, 440, null],
   );
   game.disconnect(players[2].id);
   assert.equal(game.getState().phase, "finished");
@@ -147,10 +171,32 @@ test("pausing stops both movement and the clock", (t) => {
   game.setInput(players[0].id, ["right"]);
   tick(5);
   assert.deepEqual(position(0), [1, 1]);
-  assert.equal(game.getState().tick, 0);
+  assert.equal(game.getState().elapsedMs, 0);
   game.setPaused(false);
-  tick();
   assert.deepEqual(position(0), [1, 2]);
+});
+
+test("pausing doesn't shorten the wait for the next move", (t) => {
+  const { game, players, position } = startGame(t, 1);
+  mock.timers.tick(countdownMs);
+  game.setInput(players[0].id, ["right"]);
+  mock.timers.tick(100);
+  game.setPaused(true);
+  mock.timers.tick(5000);
+  game.setPaused(false);
+  mock.timers.tick(69);
+  assert.deepEqual(position(0), [1, 2]);
+  mock.timers.tick(1);
+  assert.deepEqual(position(0), [1, 3]);
+});
+
+test("holding a key moves once per tick, even when timers are late", (t) => {
+  const { game, players, tick } = startGame(t, 1);
+  mock.timers.tick(countdownMs);
+  game.setInput(players[0].id, ["right"]);
+  mock.timers.tick(180); // 10 ms late
+  tick(1);
+  assert.equal(game.getState().players[0].finishMs, 340);
 });
 
 test("a watching host has no pawn, and names and colors are unique", (t) => {

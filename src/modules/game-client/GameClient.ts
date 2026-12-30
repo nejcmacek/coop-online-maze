@@ -24,15 +24,23 @@ export interface GameClientSnapshot {
   /** The level's background. Stays `null` if it can't be loaded. */
   image: HTMLImageElement | null;
   state: GameState | null;
+  /** By `performance.now()`, as the state's times count from then. */
+  stateReceivedAt: number;
   /** A problem with what the person just tried to do. */
   error: string | null;
   /** Why the person is no longer in the game. */
   closedMessage: string | null;
 }
 
-export type TickListener = (tick: number, positions: PawnPosition[]) => void;
+export type MoveListener = (position: PawnPosition) => void;
 
-const emptyGame = { session: null, level: null, image: null, state: null };
+const emptyGame = {
+  session: null,
+  level: null,
+  image: null,
+  state: null,
+  stateReceivedAt: 0,
+};
 
 export const initialSnapshot: GameClientSnapshot = {
   ...emptyGame,
@@ -49,7 +57,7 @@ export class GameClient {
   private socket: WebSocket | null = null;
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<() => void>();
-  private readonly tickListeners = new Set<TickListener>();
+  private readonly moveListeners = new Set<MoveListener>();
 
   getSnapshot = () => this.snapshot;
 
@@ -60,11 +68,11 @@ export class GameClient {
     };
   };
 
-  /** Ticks are too frequent for React state, so they have their own subscription. */
-  subscribeToTicks = (listener: TickListener) => {
-    this.tickListeners.add(listener);
+  /** Moves are too frequent for React state, so they have their own subscription. */
+  subscribeToMoves = (listener: MoveListener) => {
+    this.moveListeners.add(listener);
     return () => {
-      this.tickListeners.delete(listener);
+      this.moveListeners.delete(listener);
     };
   };
 
@@ -141,12 +149,13 @@ export class GameClient {
         this.update({ level: message.level });
         return;
       case "state":
-        this.update({ state: message.state });
+        this.update({
+          state: message.state,
+          stateReceivedAt: performance.now(),
+        });
         return;
-      case "tick":
-        for (const listener of this.tickListeners) {
-          listener(message.tick, message.positions);
-        }
+      case "move":
+        this.handleMove(message.position);
         return;
       case "error":
         this.update({ error: message.message, isPending: false });
@@ -156,6 +165,14 @@ export class GameClient {
         this.update({ closedMessage: message.message });
         return;
     }
+  }
+
+  private handleMove(position: PawnPosition) {
+    const [id, row, col] = position;
+    const player = this.snapshot.state?.players.find((p) => p.id === id);
+    // changed in place, so that it's up to date without rendering the page again
+    if (player) Object.assign(player, { row, col });
+    for (const listener of this.moveListeners) listener(position);
   }
 
   private handleClose(code: number) {
